@@ -14,8 +14,9 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'src'))
+RESEARCH_ROOT = Path(__file__).resolve().parents[1]
+ROOT = RESEARCH_ROOT.parent
+sys.path.insert(0, str(RESEARCH_ROOT/'src'))
 from vmforecast.settings import Settings, KEYS, read_env, config_file
 
 
@@ -95,7 +96,7 @@ def provision(cfg):
     uv = executable(os.environ.get('VMFORECAST_UV_BIN', 'uv'))
     env = cfg.process_env()
     # Newer uv can read the existing universal lockfile without modifying it.
-    run([uv, 'sync', '--project', ROOT, '--locked', '--all-extras',
+    run([uv, 'sync', '--project', RESEARCH_ROOT, '--locked', '--all-extras',
          '--no-install-project', '--no-build', '--python', sys.executable], env=env, timeout=1800)
     for key in ('JUPYTER_CONFIG_DIR', 'JUPYTER_DATA_DIR', 'JUPYTER_RUNTIME_DIR', 'IPYTHONDIR', 'MPLCONFIGDIR'):
         Path(env[key]).mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -105,7 +106,7 @@ def provision(cfg):
                                   'display_name': 'VM Migration (local)', 'language': 'python'}))
     run([uv, 'pip', 'check', '--python', cfg.python], env=env)
     run([cfg.python, '-c', 'from notebook.app import JupyterNotebookApp; import ipykernel, numpy, pandas, pyarrow, matplotlib, plotly, yaml; '
-         'import duckdb, psutil; from vmforecast import make_synthetic; '
+         'from vmforecast import make_synthetic; '
          'assert make_synthetic(ticks=30, services=4, hosts=2, warmup=3).demand.shape == (30,4,2)'], env=env)
     return env
 
@@ -124,11 +125,11 @@ def serve(cfg, env):
     print('Opening http://localhost:8888 — use Jupyter’s token URL below. Stop: Ctrl+C.', flush=True)
     argv = [str(cfg.python), '-m', 'notebook', '--no-browser',
             '--ServerApp.ip=127.0.0.1', '--ServerApp.port=8888', '--ServerApp.port_retries=0',
-            '--ServerApp.root_dir='+str(ROOT),
+            '--ServerApp.root_dir='+str(RESEARCH_ROOT),
             '--FileContentsManager.delete_to_trash=False',
             '--MappingKernelManager.cull_idle_timeout=0']
     # Foreground supervision by the terminal; no PID files or arbitrary process killing.
-    child = subprocess.Popen(argv, cwd=ROOT, env=env)
+    child = subprocess.Popen(argv, cwd=RESEARCH_ROOT, env=env)
     try:
         return child.wait()
     except KeyboardInterrupt:
@@ -166,7 +167,7 @@ def main(argv=None):
     cfg = Settings.load(ROOT)
     if args.command in ('audit', 'clean-notebooks'):
         from source_hygiene import audit, clean
-        (audit if args.command == 'audit' else clean)(ROOT)
+        (audit if args.command == 'audit' else clean)(RESEARCH_ROOT)
         return 0
     storage_check(cfg)
     with open(cfg.state/'deployment.lock', 'a') as lock:
@@ -182,14 +183,14 @@ def main(argv=None):
         if args.command == 'run':
             argv = args.argv[1:] if args.argv[:1] == ['--'] else args.argv
             if not argv:
-                raise LabError('Usage: sh lab run -- python tools/download_google2019.py --help')
+                raise LabError('Usage: sh lab run -- COMMAND [ARG ...]')
             env['PATH'] = str(cfg.python.parent)+os.pathsep+env.get('PATH', '')
             run(argv, env=env, timeout=None)
         elif args.command == 'test':
-            run([cfg.python, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', ROOT/'tests',
+            run([cfg.python, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', RESEARCH_ROOT/'tests',
                  '--basetemp='+str(cfg.state/'pytest')], env=env)
         elif args.command == 'verify-notebooks':
-            run([cfg.python, ROOT/'deployment/verify_notebooks.py'], env=env, timeout=1800)
+            run([cfg.python, RESEARCH_ROOT/'deployment/verify_notebooks.py'], env=env, timeout=1800)
         else:
             print('Environment ready; data:', cfg.data, '; runs:', cfg.runs)
     return 0

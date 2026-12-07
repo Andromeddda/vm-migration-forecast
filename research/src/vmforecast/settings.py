@@ -102,7 +102,7 @@ class Settings:
     @classmethod
     def load(cls, root=None, env=None):
         # Resolve root project folder
-        root = Path(root or Path(__file__).resolve().parents[2]).resolve()
+        root = Path(root or Path(__file__).resolve().parents[3]).resolve()
         
         # Get dictionary of environment variables
         env = dict(os.environ if env is None else env)
@@ -145,7 +145,7 @@ class Settings:
             'VMFORECAST_DATA_DIR': str(self.data),
             'VMFORECAST_RUNS_DIR': str(self.runs),
             'UV_PROJECT_ENVIRONMENT': str(self.state/'venv'),
-            'PYTHONPATH': str(self.root/'src'),
+            'PYTHONPATH': str(self.root/'research'/'src'),
             'PYTHONPYCACHEPREFIX': str(self.state/'pycache'),
             'JUPYTER_CONFIG_DIR': str(self.state/'jupyter/config'),
             'JUPYTER_DATA_DIR': str(self.state/'jupyter/data'),

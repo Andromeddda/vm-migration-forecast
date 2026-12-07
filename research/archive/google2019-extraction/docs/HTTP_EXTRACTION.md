@@ -1,6 +1,6 @@
 # Скачать Google Cluster 2019 по HTTP
 
-Скрипт: `tools/download_google2019.py`; реализация: `src/vmforecast/google2019_http.py`.
+Скрипт: [download_google2019.py](../download_google2019.py).
 Работает на Linux, без OAuth, Google SDK, Colab, Jupyter и браузерных WebSocket.
 HTTP-запросы к публичному хранилищу всё равно используют обычные сетевые соединения.
 SQL выполняется только локально в DuckDB.
@@ -11,9 +11,9 @@ SQL выполняется только локально в DuckDB.
 
 ```sh
 uv venv --python 3.11 .venv-http
-uv pip install --python .venv-http/bin/python -r requirements-http.txt
+uv pip install --python .venv-http/bin/python -r research/archive/google2019-extraction/requirements.txt
 screen -S google2019
-.venv-http/bin/python tools/download_google2019.py download \
+.venv-http/bin/python research/archive/google2019-extraction/download_google2019.py download \
   --output /path/to/data/google2019_http_a_30d \
   --work /path/to/local-scratch/google2019-http
 ```
@@ -56,7 +56,7 @@ screen -S google2019
 Например, если использовались относительные пути и остальные значения по умолчанию:
 
 ```sh
-.venv-http/bin/python tools/download_google2019.py download \
+.venv-http/bin/python research/archive/google2019-extraction/download_google2019.py download \
   --work work/google2019-http \
   --output data/google2019_http_a_30d \
   --network-workers 2 --prefetch-shards 2
@@ -261,11 +261,10 @@ PY
 
 ## Сразу запустить бэктест на ограниченном срезе
 
-Подготовить срез в окружении `lab`:
+Для старого формата workload использовать архивное окружение:
 
 ```sh
-sh lab prepare
-sh lab run -- python tools/download_google2019.py prepare \
+.venv-http/bin/python research/archive/google2019-extraction/download_google2019.py prepare \
   --dataset /path/to/data/google2019_http_a_30d \
   --destination /path/to/data/google2019_http_a_30d_backtest/prepared \
   --objects 64 --hours 168
@@ -283,15 +282,14 @@ Capacity хостов в подготовленном workload синтетич�
 часу; это не восстановленное реальное размещение Google. Исходные host events
 сохранены отдельно для последующей работы.
 
-В notebook 02 включить `USE_PREPARED=True` и задать `PREPARED_DIR` равным
-каталогу `--destination`. Для программного чтения:
+Ноутбук 02 читает исходные Parquet напрямую. Для программного чтения старого формата:
 
 ```python
 workload = load_workload(Path('/path/to/data/google2019_http_a_30d_backtest/prepared'))
 WARMUP = 12
 ```
 
-В notebook 03 аналогично указать подготовленный каталог. Обработка всех объектов
+Обработка всех объектов
 сразу в существующих ноутбуках может требовать много RAM: запускайте несколько
 ограниченных экспериментов. prepare ограничивает размер среза по оценке RAM.
 
@@ -308,7 +306,7 @@ WARMUP = 12
 Проверить уже перенесённый датасет без work:
 
 ```sh
-.venv-http/bin/python tools/download_google2019.py verify \
+.venv-http/bin/python research/archive/google2019-extraction/download_google2019.py verify \
   --dataset /path/to/data/google2019_http_a_30d
 ```
 

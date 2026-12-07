@@ -9,9 +9,10 @@ from unittest.mock import Mock
 import pytest
 from vmforecast.settings import Settings, read_env, RETIRED_KEYS
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT/'deployment'))
-spec = importlib.util.spec_from_file_location('deployment_cli', ROOT/'deployment/cli.py')
+RESEARCH_ROOT = Path(__file__).resolve().parents[1]
+ROOT = RESEARCH_ROOT.parent
+sys.path.insert(0, str(RESEARCH_ROOT/'deployment'))
+spec = importlib.util.spec_from_file_location('deployment_cli', RESEARCH_ROOT/'deployment/cli.py')
 cli = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cli)
 
@@ -26,7 +27,7 @@ def test_settings_import_without_scientific_dependencies():
     # -S ignores site packages: configure must work before any project installation.
     result = subprocess.run([sys.executable, '-B', '-S', '-c',
         'import sys;sys.path.insert(0,sys.argv[1]);from vmforecast.settings import Settings;'
-        'assert "numpy" not in sys.modules', str(ROOT/'src')], capture_output=True, text=True)
+        'assert "numpy" not in sys.modules', str(RESEARCH_ROOT/'src')], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
 
 
@@ -112,7 +113,7 @@ def test_failed_configure_preserves_previous_file(tmp_path, monkeypatch):
 def test_source_audit_checks_itself_and_detects_private_runtime_paths(tmp_path):
     import source_hygiene
     import shutil
-    shutil.copy(ROOT/'deployment/source_hygiene.py', tmp_path/'source_hygiene.py')
+    shutil.copy(RESEARCH_ROOT/'deployment/source_hygiene.py', tmp_path/'source_hygiene.py')
     source_hygiene.audit(tmp_path)
     (tmp_path/'private.py').write_text('path='+repr('/'+'home'+'/someone/data'))
     with pytest.raises(ValueError, match='private.py'):source_hygiene.audit(tmp_path)
@@ -166,27 +167,20 @@ def test_configure_works_without_existing_config(tmp_path, monkeypatch):
     assert all(p.is_dir() for p in (settings.state, settings.data, settings.runs))
 
 
-def test_local_notebooks_default_to_synthetic_and_have_no_saved_output():
-    paths = sorted((ROOT/'notebooks').glob('*.ipynb'))
-    assert [p.name for p in paths] == ['02_single_experiment.ipynb', '03_benchmark_and_reports.ipynb']
-    for path in paths:
-        book = json.loads(path.read_text())
-        assert all(not c.get('outputs') and c.get('execution_count') is None
-                   for c in book['cells'] if c['cell_type'] == 'code')
-    sources = '\n'.join(''.join(c['source']) for c in json.loads(paths[0].read_text())['cells'])
-    assert 'USE_PREPARED = False' in sources
-
-
-def test_notebook_verification_uses_a_synthetic_copy():
-    import nbformat
-    import verify_notebooks
-    book = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell(
-        'USE_PREPARED = True\nresult = "prepared" if USE_PREPARED else "synthetic"')])
-    verified = verify_notebooks.synthetic_copy(book)
-    namespace = {}
-    exec(verified.cells[0].source, namespace)
-    assert namespace['result'] == 'synthetic'
-    assert 'USE_PREPARED = True' in book.cells[0].source
+def test_research_notebooks_keep_distinct_data_sources():
+    paths = sorted((RESEARCH_ROOT/'notebooks').glob('*.ipynb'))
+    assert [p.name for p in paths] == [
+        '01_google2019_research.ipynb',
+        '02_single_experiment.ipynb',
+        '03_benchmark_and_reports.ipynb',
+    ]
+    sources = {
+        path.name: '\n'.join(''.join(cell['source']) for cell in json.loads(path.read_text())['cells'])
+        for path in paths
+    }
+    assert "DATASET_DIR" in sources[paths[1].name]
+    assert "instance_usage.parquet" in sources[paths[1].name]
+    assert 'make_synthetic(' in sources[paths[2].name]
 
 
 def test_source_audit_ignores_git_metadata_but_rejects_generated_files(tmp_path):

@@ -7,7 +7,7 @@
 
 **119 passed, 1 deselected**, включая **24 peer-теста** и 17 прежних HTTP-тестов.
 Это исторический результат до очистки окружения; актуальные проверки см.
-в [CLEANUP_VALIDATION.md](CLEANUP_VALIDATION.md).
+в [CLEANUP_VALIDATION.md](../../../docs/CLEANUP_VALIDATION.md).
 
 Проверены на настоящем локальном HTTP Range сервере и Parquet:
 

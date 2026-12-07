@@ -35,7 +35,7 @@ DuckDB relation, проверяет интервалы одного инстан
 
 Полный набор: **100 passed, 1 deselected**, включая **22 HTTP-теста**.
 Результат относится к исторической базе патча; актуальные проверки см.
-в [CLEANUP_VALIDATION.md](CLEANUP_VALIDATION.md).
+в [CLEANUP_VALIDATION.md](../../../docs/CLEANUP_VALIDATION.md).
 
 ---
 

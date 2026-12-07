@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 from test_http_extraction import trace, h
 
 spec=importlib.util.spec_from_file_location('http_peer',
-    Path(__file__).parents[1]/'src/vmforecast/google2019_peer.py')
+    Path(__file__).parents[1]/'google2019_peer.py')
 p=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(p)
 
@@ -35,7 +35,7 @@ def download(trace,seed,root,max_new=0,order='reverse',cli=False):
           '--memory-mib','128','--rss-mib','1024','--batch-rows','7','--threads','1',
           '--max-new-shards',str(max_new),'--retry-hours','0']
     if cli:
-        script=Path(__file__).parents[1]/'tools/google2019_peer.py'
+        script=Path(__file__).parents[1]/'google2019_peer.py'
         result=subprocess.run([sys.executable,str(script),*args],capture_output=True,text=True,timeout=60)
         assert result.returncode==0,result.stdout+result.stderr
     else:
@@ -190,7 +190,7 @@ def test_process_exit_after_commit_recovers_wal(trace):
     work,out,cfg,files,_=trace
     seed=seed_fixture(trace);root=work.parent/'peer'
     download(trace,seed,root,max_new=1)
-    module=Path(__file__).parents[1]/'src/vmforecast/google2019_peer.py'
+    module=Path(__file__).parents[1]/'google2019_peer.py'
     program='''import importlib.util,json,os,sys
 from pathlib import Path
 s=importlib.util.spec_from_file_location('peer_child',sys.argv[1]);p=importlib.util.module_from_spec(s);s.loader.exec_module(p)
@@ -291,7 +291,7 @@ def test_merge_cli_and_updated_seed_prunes_acknowledged_pieces(trace):
     work,out,cfg,files,_=trace
     seed=seed_fixture(trace);root=work.parent/'peer'
     download(trace,seed,root,max_new=1,cli=True)
-    script=Path(__file__).parents[1]/'tools/google2019_peer.py'
+    script=Path(__file__).parents[1]/'google2019_peer.py'
     result=subprocess.run([sys.executable,str(script),'merge','--work',str(work),
                            '--bundle',str(root),'--reserve-gb','1'],capture_output=True,text=True,timeout=60)
     assert result.returncode==0,result.stdout+result.stderr

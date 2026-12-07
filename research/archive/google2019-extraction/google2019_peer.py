@@ -22,8 +22,8 @@ import tarfile
 import tempfile
 import zipfile
 
-_spec=importlib.util.spec_from_file_location('vmforecast_http_peer_core',
-    Path(__file__).with_name('google2019_http.py'))
+_spec=importlib.util.spec_from_file_location('google2019_extraction_core',
+    Path(__file__).with_name('download_google2019.py'))
 h=importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(h)
 GB,MIB=h.GB,h.MIB

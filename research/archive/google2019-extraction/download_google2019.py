@@ -928,7 +928,7 @@ def parser():
     run.add_argument('--keep-stage',action='store_true',help='Keep local staging DB after verified completion')
     verify = sub.add_parser('verify',help='Verify finished output checksums without the staging DB')
     verify.add_argument('--dataset',type=Path,required=True)
-    prep = sub.add_parser('prepare',help='Create a bounded backtest subset; requires project installed')
+    prep = sub.add_parser('prepare',help='Create a bounded backtest subset; requires the research checkout and its dependencies')
     prep.add_argument('--dataset',type=Path,required=True)
     prep.add_argument('--destination',type=Path,required=True)
     prep.add_argument('--objects',type=int,default=64)
@@ -947,7 +947,7 @@ def main(argv=None):
         return
     if args.command == 'prepare':
         # The standalone downloader can run without project installation. Preparation needs it.
-        sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
         prepare(args.dataset,args.destination,args.objects,args.hours,args.offset_hours)
         return
     if args.command == '_worker':

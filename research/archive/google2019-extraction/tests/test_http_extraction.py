@@ -11,7 +11,7 @@ import pyarrow.parquet as pq
 
 pytest.importorskip('duckdb')
 spec = importlib.util.spec_from_file_location('http_extract',
-    Path(__file__).parents[1]/'src/vmforecast/google2019_http.py')
+    Path(__file__).parents[1]/'download_google2019.py')
 h = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h)
 
@@ -144,7 +144,7 @@ def test_standalone_cli_supervised_end_to_end(trace):
     import sys
     work,out,cfg,files,_ = trace
     h.atomic_json(work/'sources.json',files)
-    script = Path(__file__).parents[1]/'tools/download_google2019.py'
+    script = Path(__file__).parents[1]/'download_google2019.py'
     cmd = [sys.executable,str(script),'download','--work',str(work),'--output',str(out),
            '--days','0.125','--max-objects','3','--target-gb','0.1',
            '--reserve-gb','1','--memory-mib','128','--rss-mib','1024',
@@ -412,7 +412,7 @@ def test_v1_checkpoint_and_config_resume_through_cli(trace,monkeypatch):
     import subprocess
     import sys
     work,out,cfg,files,requests=trace
-    script=Path(__file__).parents[1]/'tools/download_google2019.py'
+    script=Path(__file__).parents[1]/'download_google2019.py'
     argv=['download','--work',str(work),'--output',str(out),'--days','0.125',
           '--max-objects','3','--target-gb','0.1','--reserve-gb','1',
           '--memory-mib','128','--rss-mib','1024','--threads','1','--batch-rows','7','--keep-stage']

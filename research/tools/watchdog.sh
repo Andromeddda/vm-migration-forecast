@@ -12,10 +12,10 @@ esac
 die() { printf 'watchdog: %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'EOF'
-Usage: tools/watchdog.sh [--name NAME] [--memory-max 2G] [--always] -- COMMAND [ARG...]
-       tools/watchdog.sh COMMAND [ARG...]
-       tools/watchdog.sh {status|attach|stop|restart} NAME
-       tools/watchdog.sh list
+Usage: watchdog.sh [--name NAME] [--memory-max 2G] [--always] -- COMMAND [ARG...]
+       watchdog.sh COMMAND [ARG...]
+       watchdog.sh {status|attach|stop|restart} NAME
+       watchdog.sh list
 
 Check every 5 minutes; restart failures, stop after exit 0 (unless --always).
 Run in the foreground inside one detached screen, supervised by systemd --user.

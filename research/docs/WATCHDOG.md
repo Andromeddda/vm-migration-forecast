@@ -1,6 +1,6 @@
 # Запустить команду под надзором
 
-`tools/watchdog.sh` — самостоятельный Bash-скрипт для Linux. Его можно перенести
+`research/tools/watchdog.sh` — самостоятельный Bash-скрипт для Linux. Его можно перенести
 в другой проект. Python, зависимости vmforecast и активация virtualenv самому
 watchdog не нужны. Зависимости запускаемой программы нужны ей как обычно.
 
@@ -11,7 +11,7 @@ watchdog не нужны. Зависимости запускаемой прог
 
 ```sh
 sudo apt install screen systemd util-linux coreutils
-chmod +x tools/watchdog.sh
+chmod +x research/tools/watchdog.sh
 systemctl --user show-environment >/dev/null
 ```
 
@@ -40,8 +40,8 @@ Watchdog управляет только своими процессами и н
 Из корня проекта:
 
 ```sh
-./tools/watchdog.sh --name peer-seed -- \
-  .venv-http/bin/python tools/google2019_peer.py seed \
+./research/tools/watchdog.sh --name peer-seed -- \
+  .venv-http/bin/python research/archive/google2019-extraction/google2019_peer.py seed \
   --archive /путь/на/ноутбуке/work-backup.tar.gz \
   --output /путь/на/ноутбуке/peer-seed --disk-gb 30
 ```
@@ -49,7 +49,7 @@ Watchdog управляет только своими процессами и н
 Допускается сокращённая форма с автоматически вычисляемым именем:
 
 ```sh
-./tools/watchdog.sh .venv-http/bin/python tools/google2019_peer.py seed \
+./research/tools/watchdog.sh .venv-http/bin/python research/archive/google2019-extraction/google2019_peer.py seed \
   --archive /путь/на/ноутбуке/work-backup.tar.gz \
   --output /путь/на/ноутбуке/peer-seed --disk-gb 30
 ```
@@ -64,7 +64,7 @@ Watchdog управляет только своими процессами и н
 screen или режим daemonize. Для shell-операторов явно запускать shell:
 
 ```sh
-./tools/watchdog.sh --name example -- bash -lc 'first-command && second-command'
+./research/tools/watchdog.sh --name example -- bash -lc 'first-command && second-command'
 ```
 
 Повтор той же команды из того же каталога находит ту же регистрацию и **ничего
@@ -77,7 +77,7 @@ screen или режим daemonize. Для shell-операторов явно �
 Необязательный пример с суммарным потолком **4 GiB для всех процессов задачи**:
 
 ```sh
-./tools/watchdog.sh --name bounded-job --memory-max 4G -- /path/to/program argument
+./research/tools/watchdog.sh --name bounded-job --memory-max 4G -- /path/to/program argument
 ```
 
 - `--memory-max` задаёт `MemoryMax` отдельной cgroup программы, включая screen,
@@ -94,7 +94,7 @@ screen или режим daemonize. Для shell-операторов явно �
 Проверить применённые параметры:
 
 ```sh
-./tools/watchdog.sh status bounded-job
+./research/tools/watchdog.sh status bounded-job
 systemctl --user show vmwatch-bounded-job.service \
   -p MemoryMax -p MemoryCurrent -p OOMScoreAdjust -p ControlGroup
 ```
@@ -102,9 +102,9 @@ systemctl --user show vmwatch-bounded-job.service \
 ## Посмотреть и остановить задачу
 
 ```sh
-./tools/watchdog.sh list
-./tools/watchdog.sh status peer-seed
-./tools/watchdog.sh attach peer-seed
+./research/tools/watchdog.sh list
+./research/tools/watchdog.sh status peer-seed
+./research/tools/watchdog.sh attach peer-seed
 ```
 
 В screen отсоединиться через **Ctrl+A, затем D**. Это оставляет задачу работающей.
@@ -112,8 +112,8 @@ systemctl --user show vmwatch-bounded-job.service \
 повторить на следующей проверке. Для намеренной остановки использовать:
 
 ```sh
-./tools/watchdog.sh stop peer-seed
-./tools/watchdog.sh restart peer-seed
+./research/tools/watchdog.sh stop peer-seed
+./research/tools/watchdog.sh restart peer-seed
 ```
 
 `stop` отключает таймер, снимает блокировку сна и останавливает всю cgroup задачи.
@@ -143,7 +143,7 @@ systemctl --user show vmwatch-bounded-job.service \
 Для постоянной команды, которую нужно запускать даже после кода `0`:
 
 ```sh
-./tools/watchdog.sh --name daemon --always -- /path/to/foreground-program
+./research/tools/watchdog.sh --name daemon --always -- /path/to/foreground-program
 ```
 
 Для `seed` и конечных загрузок `--always` не нужен. Watchdog повторяет ровно ту же
@@ -218,7 +218,7 @@ polkit.addRule(function(action, subject) {
 
 Это разрешает конкретному аккаунту брать эти блокировки, включая фоновые процессы;
 не даёт право выключать машину или обходить OOM. После изменения выполнить
-`./tools/watchdog.sh restart NAME`. Для отмены удалить именно этот rule-файл.
+`./research/tools/watchdog.sh restart NAME`. Для отмены удалить именно этот rule-файл.
 Скрипт не устанавливает правило автоматически. См.
 [политику logind](https://github.com/systemd/systemd/blob/main/src/login/org.freedesktop.login1.policy).
 
@@ -248,12 +248,12 @@ screen -ls
 Для проверки на своём Linux зарегистрировать короткую тестовую команду:
 
 ```sh
-./tools/watchdog.sh --name watchdog-smoke -- bash -c 'echo started; sleep 60; exit 75'
-./tools/watchdog.sh attach watchdog-smoke
+./research/tools/watchdog.sh --name watchdog-smoke -- bash -c 'echo started; sleep 60; exit 75'
+./research/tools/watchdog.sh attach watchdog-smoke
 # Отсоединиться: Ctrl+A, D. Через минуту команда завершится.
 # При проверке примерно через 5 минут появится ровно один новый запуск.
-./tools/watchdog.sh status watchdog-smoke
-./tools/watchdog.sh stop watchdog-smoke
+./research/tools/watchdog.sh status watchdog-smoke
+./research/tools/watchdog.sh stop watchdog-smoke
 ```
 
 Проверить синтаксис units и тесты исходников:
@@ -261,8 +261,8 @@ screen -ls
 ```sh
 systemd-analyze --user verify "$HOME/.config/systemd/user/"vmwatch-watchdog-smoke*.service \
   "$HOME/.config/systemd/user/vmwatch-watchdog-smoke.timer"
-bash -n tools/watchdog.sh
-python -m pytest tests/test_watchdog.py -q
+bash -n research/tools/watchdog.sh
+python -m pytest research/tests/test_watchdog.py -q
 ```
 
 ## Прочитать первичные спецификации

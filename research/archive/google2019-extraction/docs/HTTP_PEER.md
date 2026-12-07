@@ -4,7 +4,7 @@
 Дополняет существующий загрузчик, не сбрасывая work и не меняя выбранную когорту.
 Запуск CLI: Linux и Python 3.11, как у основного HTTP-загрузчика.
 Совместим с отдельным патчем потокового выбора когорты после prefix.
-Зависимости прежние: `requirements-http.txt`; обе машины должны использовать
+Зависимости прежние: `research/archive/google2019-extraction/requirements.txt`; обе машины должны использовать
 одинаковые версии DuckDB/PyArrow. Код фильтрации общий для обоих загрузчиков.
 
 **Обратная загрузка выполняет этап DATA.** Завершённый prefix и готовая когорта
@@ -12,7 +12,7 @@
 
 ## Схема
 
-- Рабочий ПК продолжает обычный `tools/download_google2019.py download` с начала.
+- Рабочий ПК продолжает обычный `research/archive/google2019-extraction/download_google2019.py download` с начала.
 - Ноутбук получает небольшой seed, а не всю рабочую БД. В seed есть sources,
   выбранные ID/rank, смысловые настройки и снимок уже завершённых data-шардов.
 - Ноутбук обходит оставшийся список в обратном порядке. Каждый шард фильтруется
@@ -37,7 +37,7 @@
 патч и выполнить из корня репозитория:
 
 ```sh
-.venv-http/bin/python tools/google2019_peer.py seed \
+.venv-http/bin/python research/archive/google2019-extraction/google2019_peer.py seed \
   --work work/google2019-http \
   --output peer-seed
 ```
@@ -54,7 +54,7 @@ config.json менять для создания seed не требуется: �
 Если есть только архив, поддерживаются tar/tar.gz/zip:
 
 ```sh
-.venv-http/bin/python tools/google2019_peer.py seed \
+.venv-http/bin/python research/archive/google2019-extraction/google2019_peer.py seed \
   --archive /path/to/work-backup.tar.gz \
   --output peer-seed \
   --disk-gb 100 --reserve-gb 5
@@ -75,9 +75,9 @@ work не распаковывается. До извлечения провер
 
 ```sh
 uv venv --python 3.11 .venv-http
-uv pip install --python .venv-http/bin/python -r requirements-http.txt
+uv pip install --python .venv-http/bin/python -r research/archive/google2019-extraction/requirements.txt
 screen -S google2019-peer
-.venv-http/bin/python tools/google2019_peer.py download \
+.venv-http/bin/python research/archive/google2019-extraction/google2019_peer.py download \
   --seed /path/to/peer-seed \
   --root /path/to/peer-run \
   --order reverse \
@@ -133,7 +133,7 @@ tar -czf /media/USB/peer-results.tar.gz -C /path/to/peer-run \
 На рабочем ПК остановить обычный загрузчик и дождаться выхода. Импорт из архива:
 
 ```sh
-.venv-http/bin/python tools/google2019_peer.py merge \
+.venv-http/bin/python research/archive/google2019-extraction/google2019_peer.py merge \
   --work work/google2019-http \
   --bundle /media/USB/peer-results.tar.gz \
   --disk-gb 100 --reserve-gb 5
